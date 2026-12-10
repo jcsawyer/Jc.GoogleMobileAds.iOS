@@ -22,6 +22,10 @@ jobs:
     needs: packages
     runs-on: macos-26
     timeout-minutes: 25
+    permissions:
+      contents: read
+      checks: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -61,5 +65,10 @@ jobs:
           path: |
             artifacts/dotnet-test
             artifacts/simulator
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: jcsawyer
       - name: Push
-        run: dotnet nuget push artifacts/smoke-packages/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ secrets.NUGET_APIKEY }}
+        run: dotnet nuget push artifacts/smoke-packages/*.nupkg --source https://api.nuget.org/v3/index.json --skip-duplicate --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
